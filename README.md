@@ -1,25 +1,97 @@
-# CODING AGENTS: READ THIS FIRST
+# DarNile — Sudanese Hard-Currency Fintech Platform
 
-This is a **handoff bundle** from Claude Design (claude.ai/design).
+A full-stack monorepo for DarNile, a USD digital wallet and virtual card platform built for the Sudanese diaspora.
 
-A user mocked up designs in HTML/CSS/JS using an AI design tool, then exported this bundle so a coding agent can implement the designs for real.
+## Architecture
 
-## What you should do — IMPORTANT
+```
+darnile/
+├── apps/
+│   ├── web/        Next.js 14 App Router + TypeScript + Tailwind
+│   └── mobile/     Expo 52 + React Native + TypeScript
+└── packages/
+    └── shared/     Design tokens + TypeScript interfaces
+```
 
-**Read the chat transcripts first.** There are 1 chat transcript(s) in `chats/`. The transcripts show the full back-and-forth between the user and the design assistant — they tell you **what the user actually wants** and **where they landed** after iterating. Don't skip them. The final HTML files are the output, but the chat is where the intent lives.
+## Prerequisites
 
-**Find the primary design file under `project/` and read it top to bottom.** The chat transcripts will tell you which file the user was last iterating on. Then **follow its imports**: open every file it pulls in (shared components, CSS, scripts) so you understand how the pieces fit together before you start implementing.
+- Node.js 18+
+- MongoDB 6+ (local or Atlas)
+- npm 9+
 
-**If anything is ambiguous, ask the user to confirm before you start implementing.** It's much cheaper to clarify scope up front than to build the wrong thing.
+## Setup
 
-## About the design files
+```bash
+# 1. Clone and install
+git clone <repo>
+cd darnile
+npm install
 
-The design medium is **HTML/CSS/JS** — these are prototypes, not production code. Your job is to **recreate them pixel-perfectly** in whatever technology makes sense for the target codebase (React, Vue, native, whatever fits). Match the visual output; don't copy the prototype's internal structure unless it happens to fit.
+# 2. Configure environment
+cp apps/web/.env.local.example apps/web/.env.local
+# Edit .env.local and set:
+#   MONGODB_URI=mongodb://localhost:27017/darnile
+#   JWT_SECRET=<at least 32 random chars>
 
-**Don't render these files in a browser or take screenshots unless the user asks you to.** Everything you need — dimensions, colors, layout rules — is spelled out in the source. Read the HTML and CSS directly; a screenshot won't tell you anything they don't.
+# 3. Start MongoDB (if local)
+mongod
 
-## Bundle contents
+# 4. Run the web app
+npm run dev:web
 
-- `README.md` — this file
-- `chats/` — conversation transcripts (read these!)
-- `project/` — the `DarNile` project files (HTML prototypes, assets, components)
+# 5. Visit http://localhost:3000
+```
+
+## Web App
+
+- Landing page at `/` (redirects to dashboard if authenticated)
+- Register at `/register` — creates user + virtual card + seed transactions
+- Login at `/login`
+- KYC flow at `/kyc` → `/kyc/selfie`
+- Dashboard at `/dashboard`
+- Card management at `/card`
+- Send money at `/send`
+- Top-up wallet at `/topup`
+- Transaction history at `/activity`
+- Card controls at `/settings`
+
+## Mobile App
+
+```bash
+npm run dev:mobile
+# Then scan QR with Expo Go app
+```
+
+## Design System
+
+Colors, fonts, and component tokens live in `packages/shared/src/theme.ts`.
+
+- Navy (`#0B1B2E`) — primary dark background
+- Gold (`#C9A24A`) — brand accent
+- Cream (`#F5EEDC`) — light variant
+- Fonts: Instrument Serif (display), Geist (body), Geist Mono (data)
+
+## API Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/auth/register` | Register + create card + seed transactions |
+| POST | `/api/auth/login` | Login, set session cookie |
+| POST | `/api/auth/logout` | Clear session |
+| GET | `/api/auth/me` | Get current user |
+| GET | `/api/wallet` | Get balance + SDG rate |
+| POST | `/api/wallet/topup` | Add funds |
+| GET/PATCH | `/api/card` | Get or update virtual card |
+| GET | `/api/transactions` | List transactions |
+| POST | `/api/transfer` | Send money to another user |
+
+## Demo Account
+
+After registering, your account is seeded with:
+- Balance: $1,284.50
+- 3 seed transactions (Steam purchase, Bank of Khartoum top-up, P2P transfer)
+- A virtual Visa card
+
+---
+
+*Design prototype files are in `project/`. Chat history in `chats/`.*

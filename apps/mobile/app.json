@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "DarNile",
+    "slug": "darnile",
+    "version": "1.0.0",
+    "scheme": "darnile",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "splash": { "backgroundColor": "#0B1B2E" },
+    "ios": { "supportsTablet": false },
+    "android": { "adaptiveIcon": { "backgroundColor": "#0B1B2E" } },
+    "plugins": ["expo-router", "expo-font"]
+  }
+}
