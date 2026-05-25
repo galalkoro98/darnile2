@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>DarNile — print</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    -webkit-font-smoothing: antialiased;
+    font-family: 'Geist', system-ui, sans-serif;
+    color: #0B1B2E;
+  }
+  @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+  /* Per-orientation pages — Chrome supports @page page-name */
+  @page                   { margin: 0.4in; }
+  @page landscape         { size: 11in 8.5in; margin: 0.4in; }
+  @page portrait          { size: 8.5in 11in; margin: 0.4in; }
+
+  .page {
+    page-break-after: always;
+    break-after: page;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 12px 0;
+    position: relative;
+  }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  .page-landscape { page: landscape; }
+  .page-portrait  { page: portrait; }
+
+  .page-caption {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    color: rgba(11,27,46,0.55);
+    text-transform: uppercase;
+    margin-top: 14px;
+    text-align: center;
+  }
+  .page-caption strong {
+    color: #0B1B2E;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+
+  /* Container that holds the artboard at natural size; scaled via inline
+     style so the print engine sees a real box of the *scaled* size. */
+  .artboard-shell {
+    position: relative;
+    box-shadow: 0 2px 12px rgba(11,27,46,0.08);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  /* Hide scrollbars inside artboards */
+  .artboard-shell *::-webkit-scrollbar { width: 0; height: 0; }
+  .artboard-shell * { scrollbar-width: none; }
+
+  /* Cover page */
+  .cover {
+    page: landscape;
+    background: #0B1B2E;
+    color: #F5EEDC;
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px 80px;
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+    margin: 0 -0.4in;
+    /* extend to bleed edge */
+  }
+
+  @media print {
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .artboard-shell { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- Stub out DesignCanvas + TweaksPanel + IOS frame so brand/mobile/web load cleanly -->
+<script type="text/babel">
+  // Real ios frame needed for mobile mock-ups
+</script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="brand.jsx"></script>
+<script type="text/babel" src="mobile-screens-1.jsx"></script>
+<script type="text/babel" src="mobile-screens-2.jsx"></script>
+<script type="text/babel" src="mobile-screens-3.jsx"></script>
+<script type="text/babel" src="web-dashboard.jsx"></script>
+
+<script type="text/babel">
+// Each artboard becomes a print page. Sizing matches DarNile.html exactly.
+
+function Shell({ width, height, scale = 1, children }) {
+  // Wrap a fixed-size artboard at given scale. The outer reserves the
+  // scaled box, the inner renders at natural size.
+  return (
+    <div className="artboard-shell" style={{
+      width: width * scale,
+      height: height * scale,
+    }}>
+      <div style={{
+        width, height,
+        transform: `scale(${scale})`,
+        transformOrigin: 'top left',
+        position: 'relative',
+      }}>{children}</div>
+    </div>
+  );
+}
+
+function Caption({ section, label }) {
+  return (
+    <div className="page-caption">
+      <strong>{section}</strong> &nbsp;·&nbsp; {label}
+    </div>
+  );
+}
+
+const Phone = ({ children }) => (
+  <IOSDevice width={402} height={874} dark={false}>{children}</IOSDevice>
+);
+
+function Cover() {
+  return (
+    <div className="page page-landscape" style={{ padding: 0 }}>
+      <div className="cover">
+        <NileTopo width={1056} height={816} color={palette.gold} opacity={0.28} lines={11} />
+        <div style={{ position: 'relative', zIndex: 2, fontFamily: fonts.mono, fontSize: 11, color: 'rgba(245,238,220,0.55)', letterSpacing: 0.8 }}>
+          DARNILE · HI-FI PROTOTYPE · v0.9.4
+        </div>
+        <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <Wordmark size={180} color={palette.gold} />
+          <div style={{
+            fontFamily: fonts.display, fontStyle: 'italic',
+            fontSize: 38, color: palette.cream, letterSpacing: -0.4, maxWidth: 720, lineHeight: 1.15,
+          }}>
+            Hard currency, in your hands. Pay, save, and send — from anywhere in the world.
+          </div>
+          <div style={{
+            fontFamily: fonts.sans, fontSize: 15, color: 'rgba(245,238,220,0.65)',
+            maxWidth: 640, lineHeight: 1.55, fontWeight: 400,
+          }}>
+            A Sudanese platform for international virtual cards, peer transfers,
+            and cross-border remittance. This document presents the brand system,
+            the mobile flow (iOS), and the web dashboard.
+          </div>
+        </div>
+        <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+          <div style={{ fontFamily: fonts.mono, fontSize: 10, color: 'rgba(245,238,220,0.5)', letterSpacing: 0.6, lineHeight: 1.8 }}>
+            <div>DEEP NAVY · GOLD · CREAM</div>
+            <div>INSTRUMENT SERIF · GEIST · NOTO NASKH</div>
+            <div>EN · AR (RTL)</div>
+          </div>
+          <div style={{ fontFamily: fonts.mono, fontSize: 10, color: 'rgba(245,238,220,0.5)', letterSpacing: 0.6, textAlign: 'right' }}>
+            14 ARTBOARDS · 3 SECTIONS<br/>
+            CONFIDENTIAL — INTERNAL REVIEW
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PrintApp() {
+  // Brand tiles re-defined from DarNile.html app.jsx (copies, not imports —
+  // app.jsx wires up DesignCanvas + Tweaks which we don't want here).
+  const BrandLogoTile = () => (
+    <div style={{
+      width: '100%', height: '100%',
+      background: palette.navy, position: 'relative', overflow: 'hidden',
+      display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+      padding: 28,
+    }}>
+      <NileTopo width={440} height={420} color={palette.gold} opacity={0.32} lines={9} />
+      <div style={{ position: 'relative', zIndex: 2, fontFamily: fonts.mono, fontSize: 10, color: 'rgba(245,238,220,0.55)', letterSpacing: 0.6 }}>
+        WORDMARK · ROMAN
+      </div>
+      <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 24, alignItems: 'flex-start' }}>
+        <Wordmark size={64} color={palette.gold} lang="en" />
+        <Wordmark size={48} color={palette.cream} lang="ar" />
+      </div>
+      <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'baseline', gap: 12, fontFamily: fonts.mono, fontSize: 10, color: 'rgba(245,238,220,0.5)', letterSpacing: 0.4 }}>
+        <span>دار · home, house</span>
+        <span style={{ opacity: 0.4 }}>×</span>
+        <span>NILE · the river that joins us</span>
+      </div>
+    </div>
+  );
+
+  const PaletteTile = () => {
+    const swatches = [
+      { c: palette.navyEdge, n: 'Nile night', hex: '#081320' },
+      { c: palette.navy,     n: 'Deep navy',  hex: '#0B1B2E' },
+      { c: palette.navy2,    n: 'Mid navy',   hex: '#142640' },
+      { c: palette.gold,     n: 'Gold',       hex: '#C9A24A' },
+      { c: palette.goldSoft, n: 'Gold soft',  hex: '#D9B86A' },
+      { c: palette.cream,    n: 'Cream',      hex: '#F5EEDC' },
+      { c: palette.paper,    n: 'Paper',      hex: '#FAF7F0' },
+      { c: palette.nile,     n: 'Nile blue',  hex: '#2E7AAE' },
+    ];
+    return (
+      <div style={{
+        width: '100%', height: '100%', background: palette.paper,
+        padding: 24, display: 'flex', flexDirection: 'column', gap: 18, color: palette.ink,
+      }}>
+        <div>
+          <div style={{ fontFamily: fonts.mono, fontSize: 10, color: palette.inkMuted, letterSpacing: 0.6 }}>PALETTE</div>
+          <div style={{ marginTop: 4, fontFamily: fonts.display, fontStyle: 'italic', fontSize: 26, color: palette.navy, letterSpacing: -0.4 }}>Earth-toned fintech</div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+          {swatches.map((s) => (
+            <div key={s.hex} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ height: 52, borderRadius: 8, background: s.c, boxShadow: 'inset 0 0 0 0.5px rgba(0,0,0,0.06)' }} />
+              <div style={{ fontFamily: fonts.sans, fontSize: 10, color: palette.ink, fontWeight: 600 }}>{s.n}</div>
+              <div style={{ fontFamily: fonts.mono, fontSize: 9, color: palette.inkMuted, letterSpacing: 0.4 }}>{s.hex}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ height: 1, background: palette.divider }} />
+        <div>
+          <div style={{ fontFamily: fonts.mono, fontSize: 10, color: palette.inkMuted, letterSpacing: 0.6, marginBottom: 8 }}>TYPE</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
+              <div style={{ fontFamily: fonts.display, fontStyle: 'italic', fontSize: 26, color: palette.navy, letterSpacing: -0.4 }}>Instrument Serif</div>
+              <div style={{ fontFamily: fonts.mono, fontSize: 9, color: palette.inkMuted }}>DISPLAY · ITALIC</div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
+              <div style={{ fontFamily: fonts.sans, fontSize: 18, color: palette.ink, fontWeight: 500 }}>Geist Regular · Semibold</div>
+              <div style={{ fontFamily: fonts.mono, fontSize: 9, color: palette.inkMuted }}>BODY · UI</div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
+              <div style={{ fontFamily: fonts.mono, fontSize: 15, color: palette.ink }}>4242  1234  5678  9010</div>
+              <div style={{ fontFamily: fonts.mono, fontSize: 9, color: palette.inkMuted }}>MONO · DATA</div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
+              <div style={{ fontFamily: fonts.ar, fontSize: 20, color: palette.ink, fontWeight: 500 }}>دار النيل · مالك في أمان</div>
+              <div style={{ fontFamily: fonts.mono, fontSize: 9, color: palette.inkMuted }}>AR · NASKH</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const CardTile = ({ variant }) => (
+    <div style={{
+      width: '100%', height: '100%',
+      background: variant === 'dark' ? palette.navyEdge : palette.cream,
+      padding: 30, display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+      position: 'relative', overflow: 'hidden',
+    }}>
+      <NileTopo width={440} height={420} color={variant === 'dark' ? palette.gold : palette.goldDeep} opacity={0.12} lines={6} />
+      <div style={{ position: 'relative', fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.6,
+        color: variant === 'dark' ? 'rgba(245,238,220,0.55)' : palette.inkMuted }}>
+        VIRTUAL CARD · {variant === 'dark' ? 'NIGHT' : 'PAPYRUS'}
+      </div>
+      <div style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
+        <DarNileCard width={340} height={215} variant={variant} />
+      </div>
+      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 4,
+        color: variant === 'dark' ? 'rgba(245,238,220,0.7)' : palette.inkSoft,
+        fontFamily: fonts.sans, fontSize: 11, lineHeight: 1.5,
+      }}>
+        <div>· EMV chip + contactless · global acceptance</div>
+        <div>· Nile-bend contour motif — the line connecting Wadi Halfa to the Sudd</div>
+        <div>· One-tap reveal · single-use details available on every transaction</div>
+      </div>
+    </div>
+  );
+
+  const BrowserWindow = ({ children, url = 'darnile.app/dashboard' }) => (
+    <div style={{
+      width: '100%', height: '100%',
+      background: '#E8E5DE', overflow: 'hidden',
+      display: 'flex', flexDirection: 'column',
+      fontFamily: fonts.sans,
+    }}>
+      <div style={{
+        height: 36, background: '#E8E5DE', display: 'flex', alignItems: 'center',
+        padding: '0 12px', gap: 14, borderBottom: '0.5px solid rgba(11,27,46,0.08)',
+      }}>
+        <div style={{ display: 'flex', gap: 7 }}>
+          <div style={{ width: 11, height: 11, borderRadius: 6, background: '#ED6B5E' }} />
+          <div style={{ width: 11, height: 11, borderRadius: 6, background: '#F5BD4F' }} />
+          <div style={{ width: 11, height: 11, borderRadius: 6, background: '#62C555' }} />
+        </div>
+        <div style={{
+          flex: 1, maxWidth: 440, height: 22, borderRadius: 11, background: '#fff',
+          display: 'flex', alignItems: 'center', padding: '0 10px', gap: 6,
+          fontFamily: fonts.mono, fontSize: 11, color: 'rgba(11,27,46,0.6)',
+          boxShadow: 'inset 0 0 0 0.5px rgba(11,27,46,0.08)',
+        }}>
+          {url}
+        </div>
+        <div style={{ flex: 1 }} />
+      </div>
+      <div style={{ flex: 1, overflow: 'hidden', background: palette.paper }}>{children}</div>
+    </div>
+  );
+
+  // Page targets in physical inches at 96dpi:
+  // landscape (11 × 8.5) minus 0.4in margins = ~972 × 692 px
+  // portrait  (8.5 × 11) minus 0.4in margins = ~692 × 972 px
+  // Choose scale per artboard to fit while reserving ~30px caption room.
+  const brandScale  = 1.4;     // 440×420 → 616×588 (fits)
+  const phoneScale  = 0.92;    // 402×874 → ~370×804 (fits portrait)
+  const webScale    = 0.74;    // 1280×820 → ~947×607 (fits landscape)
+
+  return (
+    <>
+      <Cover />
+
+      {/* Brand */}
+      <div className="page page-landscape">
+        <Shell width={440} height={420} scale={brandScale}><BrandLogoTile /></Shell>
+        <Caption section="Brand · A" label="Wordmark · roman & arabic" />
+      </div>
+      <div className="page page-landscape">
+        <Shell width={440} height={420} scale={brandScale}><PaletteTile /></Shell>
+        <Caption section="Brand · B" label="Palette & type" />
+      </div>
+      <div className="page page-landscape">
+        <Shell width={440} height={420} scale={brandScale}><CardTile variant="dark" /></Shell>
+        <Caption section="Brand · C" label="Virtual card · navy" />
+      </div>
+      <div className="page page-landscape">
+        <Shell width={440} height={420} scale={brandScale}><CardTile variant="cream" /></Shell>
+        <Caption section="Brand · D" label="Virtual card · cream" />
+      </div>
+
+      {/* Mobile flow */}
+      {[
+        { n: '01', label: 'Welcome', el: <ScreenWelcome lang="en" /> },
+        { n: '02', label: 'KYC · ID', el: <ScreenKYCId lang="en" /> },
+        { n: '03', label: 'KYC · selfie', el: <ScreenKYCSelfie lang="en" /> },
+        { n: '04', label: 'Wallet home', el: <ScreenHome lang="en" balance={1284.5} sdgRate={2680} /> },
+        { n: '05', label: 'Top-up', el: <ScreenTopUp lang="en" /> },
+        { n: '06', label: 'Virtual card', el: <ScreenCard lang="en" revealed={true} /> },
+        { n: '07', label: 'Send money', el: <ScreenSend lang="en" /> },
+        { n: '08', label: 'Activity', el: <ScreenTransactions lang="en" /> },
+        { n: '09', label: 'Card controls', el: <ScreenCardControls lang="en" frozen={false} /> },
+      ].map((s) => (
+        <div className="page page-portrait" key={s.n}>
+          <Shell width={402} height={874} scale={phoneScale}>
+            <Phone>{s.el}</Phone>
+          </Shell>
+          <Caption section={`Mobile · ${s.n}`} label={s.label} />
+        </div>
+      ))}
+
+      {/* Web dashboard */}
+      <div className="page page-landscape">
+        <Shell width={1280} height={820} scale={webScale}>
+          <BrowserWindow url="darnile.app/dashboard">
+            <WebDashboard lang="en" balance={1284.5} sdgRate={2680} />
+          </BrowserWindow>
+        </Shell>
+        <Caption section="Web" label="Dashboard · overview" />
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<PrintApp />);
+
+// Auto-print after fonts + layout settle
+(async () => {
+  try { await document.fonts.ready; } catch {}
+  await new Promise((r) => requestAnimationFrame(r));
+  await new Promise((r) => setTimeout(r, 700));
+  window.print();
+})();
+</script>
+</body>
+</html>
